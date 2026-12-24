@@ -5,6 +5,12 @@ const $app = document.getElementById('app');
 const DAY = 864e5;
 const INTERVALS = [10 * 60e3, DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY, 90 * DAY];
 const POS = { 'n.': '名詞', 'v.': '動詞', 'adj.': '形容詞', 'adv.': '副詞', 'prep.': '前置詞', 'conj.': '接続詞', 'phr.': '熟語' };
+const LEVELS = {
+  1: { name: '初級', about: '基本の単語（TOEIC 〜450）' },
+  2: { name: '中級', about: '日常と仕事でよく使う単語（450〜600）' },
+  3: { name: '準上級', about: 'ニュースや仕事の文章の単語（600〜800）' },
+  4: { name: '上級', about: '難しいビジネス単語（800〜900+）' }
+};
 
 const LS = {
   get(k, d) {
@@ -35,7 +41,7 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 function show(...kids) {
-  $app.replaceChildren(...kids.filter(Boolean));
+  $app.replaceChildren(...kids.flat().filter(Boolean));
   window.scrollTo(0, 0);
 }
 const btn = (label, onclick, cls = '') => h('button', { class: 'btn ' + cls, onclick }, label);
@@ -43,25 +49,37 @@ const posText = p => POS[p] ? `${p} ${POS[p]}` : p;
 
 /* ---------- words and progress ---------- */
 let ALL = [];
+let ACTIVE = []; // words in the chosen levels, plus the user's own words
 const key = w => w.word.toLowerCase();
 const mine = () => LS.get('vf_custom', []);
 const getProg = () => LS.get('vf_prog', {});
+function chosenLevels() {
+  const a = setting('levels', [2]);
+  const ok = Array.isArray(a) ? a.filter(x => LEVELS[x]) : [];
+  return ok.length ? ok : [2];
+}
+const levelNames = () => chosenLevels().map(l => LEVELS[l].name).join('・');
 
 function loadWords() {
   const map = new Map();
+  let level = 1;
   for (const line of window.WORDS.split('\n')) {
+    if (line.startsWith('#level ')) { level = Number(line.slice(7)); continue; }
     const p = line.split('|').map(s => s.trim());
-    if (p.length === 5) map.set(p[0].toLowerCase(), { word: p[0], pos: p[1], ja: p[2], meaning: p[3], example: p[4] });
+    if (p.length === 5) map.set(p[0].toLowerCase(), { word: p[0], pos: p[1], ja: p[2], meaning: p[3], example: p[4], level });
   }
   for (const w of mine()) map.set(key(w), { ...w, custom: true });
   ALL = [...map.values()];
+  const on = chosenLevels();
+  ACTIVE = ALL.filter(w => w.custom || on.includes(w.level));
+  if (!ACTIVE.length) ACTIVE = ALL;
 }
 
 /** Due words first (own words, then lowest level), then new words, then whatever is due soonest. */
 function nextWord(skip) {
   const p = getProg(), now = Date.now();
-  let list = ALL.filter(w => !skip.has(key(w)));
-  if (!list.length) list = ALL;
+  let list = ACTIVE.filter(w => !skip.has(key(w)));
+  if (!list.length) list = ACTIVE;
   const box = w => p[key(w)][0];
   const due = list.filter(w => p[key(w)] && p[key(w)][1] <= now);
   if (due.length) {
@@ -107,10 +125,10 @@ function streak() {
   const s = LS.get('vf_streak', { last: '', n: 0 });
   return s.last === dateStr(0) || s.last === dateStr(-1) ? s.n : 0;
 }
-function stats() {
+function stats(words) {
   const p = getProg();
   let fresh = 0, learning = 0, mastered = 0;
-  for (const w of ALL) {
+  for (const w of words) {
     const s = p[key(w)];
     if (!s) fresh++; else if (s[0] >= 4) mastered++; else learning++;
   }
@@ -144,7 +162,7 @@ const topbar = title => h('div', { class: 'top' }, h('button', { class: 'back', 
 
 function home() {
   screen = 'home';
-  const s = stats(), n = dayInfo().n, g = goal(), st = streak();
+  const s = stats(ACTIVE), n = dayInfo().n, g = goal(), st = streak();
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   show(
     h('h1', {}, 'VocabForce'),
@@ -155,9 +173,10 @@ function home() {
       h('div', { class: 'note', style: 'margin-top:10px' }, n >= g ? `🎉 今日の目標達成！ 🔥 ${st}日連続` : st ? `🔥 ${st}日連続` : '目標まで続けてみよう')),
     btn('📖 単語カード', study, 'primary'),
     btn('🎯 4択クイズ（10問）', startQuiz),
+    btn(`📚 難易度：${levelNames()}`, levels),
     btn(`➕ 見かけた単語を追加（${mine().length}）`, addWord),
     btn('⚙️ 設定', settings),
-    h('div', { class: 'note' }, `全${ALL.length}語：未学習 ${s.fresh}・学習中 ${s.learning}・覚えた ${s.mastered}`),
+    h('div', { class: 'note' }, `選択中 ${ACTIVE.length}語：未学習 ${s.fresh}・学習中 ${s.learning}・覚えた ${s.mastered}`),
     !standalone && h('div', { class: 'panel note' }, '📱 iPhoneのSafariで共有ボタン（□に↑）を押し、「ホーム画面に追加」を選ぶと、アプリのように使えます。記録はそのアイコンから開いたときのものが残ります。')
   );
 }
@@ -176,7 +195,7 @@ function study() {
   show(
     topbar(`今日 ${dayInfo().n} / ${goal()}`),
     h('div', { class: 'card' },
-      h('div', { class: 'meta' }, (lv ? `復習・レベル${lv[0]}` : '新しい単語') + (w.custom ? '・自分で追加' : '')),
+      h('div', { class: 'meta' }, (lv ? `復習・レベル${lv[0]}` : '新しい単語') + (w.custom ? '・自分で追加' : '・' + LEVELS[w.level].name)),
       h('div', { class: 'word', lang: 'en' }, w.word),
       h('div', { class: 'pos' }, posText(w.pos)),
       listen(w.word),
@@ -193,6 +212,32 @@ function celebrate() {
     h('div', { class: 'row' }, btn('ホームへ', home, 'no'), btn('もっと続ける', study, 'yes'))));
 }
 
+/* levels */
+function levels() {
+  screen = 'levels';
+  const on = chosenLevels();
+  const toggle = l => {
+    const now = on.includes(l) ? on.filter(x => x !== l) : [...on, l].sort();
+    if (!now.length) { $app.querySelector('[role=status]').textContent = '1つ以上えらんでください。'; return; }
+    setSetting('levels', now);
+    loadWords();
+    levels();
+  };
+  show(
+    topbar('難易度をえらぶ'),
+    h('div', { class: 'note', role: 'status' }, 'いくつでも選べます。押すとオン・オフが切り替わります。'),
+    Object.keys(LEVELS).map(Number).map(l => {
+      const words = ALL.filter(w => w.level === l), s = stats(words), sel = on.includes(l);
+      return h('button', { class: 'level' + (sel ? ' on' : ''), 'aria-pressed': String(sel), onclick: () => toggle(l) },
+        h('span', { class: 'tick' }, sel ? '✓' : ''),
+        h('span', {}, h('b', {}, LEVELS[l].name), h('small', {}, LEVELS[l].about),
+          h('small', {}, `${words.length}語・学習中 ${s.learning}・覚えた ${s.mastered}`)));
+    }),
+    btn('📖 この難易度で始める', study, 'primary'),
+    h('div', { class: 'note' }, '難易度を変えても学習記録は消えません。オフにした難易度の単語は、オンに戻すまで出てきません。自分で追加した単語はいつも出ます。')
+  );
+}
+
 /* quiz */
 function distractors(w, jaChoices) {
   const label = o => jaChoices ? o.ja : key(o);
@@ -200,7 +245,7 @@ function distractors(w, jaChoices) {
   const senses = o => o.ja.replace(/[(（].*?[)）]/g, '').split('・');
   const answer = new Set(senses(w));
   const seen = new Set([label(w)]);
-  const pool = shuffle(ALL.filter(o => o !== w && o.ja && !senses(o).some(x => answer.has(x))));
+  const pool = shuffle(ACTIVE.filter(o => o !== w && o.ja && !senses(o).some(x => answer.has(x))));
   pool.sort((a, b) => (b.pos === w.pos) - (a.pos === w.pos));
   const out = [];
   for (const o of pool) {
@@ -217,7 +262,7 @@ function startQuiz() { question({ i: 0, score: 0, used: new Set() }); }
 function question(st) {
   screen = 'quiz';
   let w = nextWord(st.used);
-  if (!w.ja) w = pick(ALL.filter(o => o.ja && !st.used.has(key(o))));
+  if (!w.ja) w = pick(ACTIVE.filter(o => o.ja && !st.used.has(key(o))));
   st.used.add(key(w));
   const jaToEn = Math.random() < 0.3;
   const opts = shuffle([w, ...distractors(w, !jaToEn)]);

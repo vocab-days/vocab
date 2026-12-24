@@ -1,5 +1,6 @@
 // Beginner word list, part 2 (nouns, adjectives, adverbs, prepositions, everyday phrases).
 window.WORDS = (window.WORDS || '') + `
+#level 1
 weather | n. | 天気 | how hot, cold, sunny, or rainy it is | The weather is nice today.
 temperature | n. | 気温・温度・体温 | how hot or cold something is | The temperature is 30 degrees.
 season | n. | 季節 | spring, summer, fall, or winter | Which season do you like?
@@ -337,54 +338,4 @@ in front of | phr. | 〜の前に | near the front of | I'll wait in front of th
 next to | phr. | 〜の隣に | beside | The bank is next to the post office.
 a few | phr. | 少しの(数) | a small number of | I have a few friends in Osaka.
 a little | phr. | 少しの(量)・少し | a small amount of | I speak a little English.
-postpone | v. | 延期する | to change something to a later time | We postponed the party.
-extend | v. | 延ばす・延長する | to make something longer | I want to extend my stay.
-knowledge | n. | 知識 | the things you know | She has a lot of knowledge about wine.
-achieve | v. | 達成する | to do something after working hard | I achieved my goal.
-accept | v. | 受け入れる | to say yes to something | I accepted the job.
-refuse | v. | 断る・拒む | to say no to something | He refused my help.
-avoid | v. | 避ける | to stay away from something | I avoid sweet food at night.
-provide | v. | 提供する | to give something that people need | The hotel provides breakfast.
-require | v. | 必要とする・求める | to need | This job requires English.
-suggest | v. | 提案する | to say an idea to someone | He suggested a new plan.
-recommend | v. | 勧める | to say that something is good to try | I recommend this restaurant.
-consider | v. | よく考える | to think carefully about something | We are considering a new car.
-expect | v. | 予想する・期待する | to think something will happen | I expect him to come.
-realize | v. | 気づく・悟る | to start to understand something | I realized I was wrong.
-develop | v. | 発展する・開発する | to grow or change into something better | They developed a new app.
-support | v. | 支える・支援する | to help someone | My family supports me.
-manage | v. | 管理する・何とかやる | to take care of a business or a problem | She manages a small shop.
-offer | v. | 申し出る・提供する | to ask if someone would like something | He offered me a seat.
-replace | v. | 取り替える | to put a new thing in place of an old one | I replaced the battery.
-remove | v. | 取り除く | to take something away | Remove the lid.
-produce | v. | 生産する | to make or grow something | This farm produces milk.
-solve | v. | 解決する・解く | to find the answer to a problem | We solved the problem.
-attend | v. | 出席する | to go to a meeting, class, or event | I attended the meeting.
-contact | v. | 連絡する | to call or write to someone | Please contact me by email.
-confirm | v. | 確認する・確定する | to make sure something is right or decided | I'd like to confirm my booking.
-include | v. | 含む | to have something as a part | The price includes tax.
-depend on | phr. | 〜次第である・〜に頼る | to change because of something; to need someone | It depends on the weather.
-ability | n. | 能力 | being able to do something | He has the ability to lead.
-effort | n. | 努力 | hard work to do something | Thank you for your effort.
-success | n. | 成功 | when something goes well | The event was a success.
-purpose | n. | 目的 | the reason you do something | What is the purpose of your trip?
-result | n. | 結果 | what happens because of something | I got my test results.
-decision | n. | 決定・決断 | what you choose after thinking | It was a hard decision.
-situation | n. | 状況 | what is happening at a certain time | I understand your situation.
-condition | n. | 状態・条件 | how good or bad something is | The car is in good condition.
-difference | n. | 違い | how two things are not the same | What's the difference?
-influence | n. | 影響 | the power to change people or things | TV has a big influence on children.
-relationship | n. | 関係 | how people feel about and act with each other | They have a good relationship.
-education | n. | 教育 | teaching and learning at school | Education is important.
-government | n. | 政府 | the people who lead a country | The government made a new law.
-society | n. | 社会 | all the people who live together in a country | We live in a modern society.
-quality | n. | 品質 | how good something is | This bag is of high quality.
-available | adj. | 利用できる・手に入る | able to be used or bought | Is this room available?
-various | adj. | さまざまな | of many different kinds | We sell various kinds of tea.
-common | adj. | よくある・共通の | seen or happening often | It's a common mistake.
-patient | adj. | 忍耐強い | able to wait without getting angry | Be patient with children.
-responsible | adj. | 責任がある | having the job of taking care of something | I'm responsible for this project.
-confident | adj. | 自信がある | sure that you can do something | I'm confident in my cooking.
-immediately | adv. | すぐに | right now, without waiting | Call me immediately.
-exactly | adv. | 正確に・まさに | in just the right way | That's exactly what I want.
 `;

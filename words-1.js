@@ -1,6 +1,7 @@
 // Beginner word list, part 1 (verbs and phrasal verbs).
 // Format per line: word | part of speech | 日本語 | simple English meaning | example
 window.WORDS = (window.WORDS || '') + `
+#level 1
 borrow | v. | 借りる | to take something and give it back later | Can I borrow your pen?
 lend | v. | 貸す | to give something to someone for a short time | She lent me her umbrella.
 decide | v. | 決める | to choose what to do | I decided to stay home.
